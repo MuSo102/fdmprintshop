@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FDM — 3D-печатные изделия</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#16181f;--mute:#62667a;--acc:#d9480f;--on:#fff;--line:#e2e4ea;
+  --glass:0;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111318;--card:#1a1d24;--ink:#eef0f4;--mute:#9aa0b0;--acc:#ff8a4c;--on:#111318;--line:#2a2e38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111318;--card:#1a1d24;--ink:#eef0f4;--mute:#9aa0b0;--acc:#ff8a4c;--on:#111318;--line:#2a2e38;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+body.glass{background:
+  radial-gradient(1100px 560px at 8% -10%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 60%),
+  radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, #4c8dff 18%, transparent), transparent 55%),
+  radial-gradient(700px 500px at 50% 110%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 60%),
+  var(--bg);background-attachment:fixed}
+body.glass article,body.glass dialog,body.glass .step,body.glass .chip,
+body.glass #intro .hero,body.glass #intro .card,body.glass #how .card,body.glass #how .hero,
+body.glass .topbar,body.glass #menuPanel,body.glass .cartitem{
+  background:color-mix(in srgb, var(--card) calc((1 - var(--glass)) * 100%), transparent);
+  -webkit-backdrop-filter:blur(calc(var(--glass) * 20px)) saturate(calc(1 + var(--glass) * .8));
+  backdrop-filter:blur(calc(var(--glass) * 20px)) saturate(calc(1 + var(--glass) * .8));
+  border:1px solid color-mix(in srgb, var(--line) calc((1 - var(--glass) * .55) * 100%), transparent);
+}
+.wrap{max-width:960px;margin:auto;padding:18px 18px 56px;position:relative;z-index:10}
+header,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  margin:0 -18px 8px;padding:12px 18px;border-radius:0 0 14px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font:800 1.8rem Unbounded,system-ui,sans-serif;color:var(--acc);margin-right:auto;letter-spacing:-.02em}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.25;letter-spacing:-.01em}
+h1{font-size:clamp(1.5rem,4.6vw,2.3rem);margin:36px 0 8px}
+h2{font-size:1.15rem}h3{font-size:.98rem}
+.lead{color:var(--mute);max-width:60ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:26px 0 34px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s,border-color .15s}
+article:hover{transform:translateY(-2px);border-color:var(--acc)}
+article p{color:var(--mute);flex:1;font-size:.92rem}
+.pic{aspect-ratio:4/3;border-radius:10px;display:grid;place-items:center;font-size:4.2rem;overflow:hidden;background:color-mix(in srgb, var(--bg) 70%, var(--line))}
+.pic img{width:100%;height:100%;object-fit:contain;object-position:center;padding:4px}
+button,.btn{font:600 .95rem "Golos Text",system-ui,sans-serif;background:var(--acc);color:var(--on);border:1px solid var(--acc);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;text-align:center;position:relative;z-index:2}
+button:hover,.btn:hover{opacity:.92}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(620px,95%);max-height:92%;margin:auto;overflow-y:auto}
+dialog::backdrop{background:#000a}
+input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+form{display:grid;gap:10px;margin-top:14px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.order{white-space:pre-line}
+small{color:var(--mute)}
+#menuPanel{position:fixed;left:0;top:0;bottom:0;width:min(300px,86%);z-index:80;background:var(--card);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#menuPanel.open{transform:translateX(0)}
+#menuBackdrop{position:fixed;inset:0;background:#0007;z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+#menuBackdrop.open{opacity:1;pointer-events:auto}
+#menuPanel nav{display:grid;gap:8px}
+#menuPanel nav button{width:100%;text-align:left}
+#intro{display:grid;gap:18px;max-width:860px;margin:0 auto}
+#intro .hero{position:relative;overflow:hidden;border-radius:18px;padding:34px 26px;border:1px solid var(--line);
+  background:radial-gradient(520px 260px at 100% 0%, color-mix(in srgb,var(--acc) 28%,transparent), transparent 65%),
+             radial-gradient(420px 240px at 0% 100%, color-mix(in srgb,#4c8dff 22%,transparent), transparent 65%),
+             var(--card)}
+#intro .hero h1{margin:0 0 10px}
+#intro .hero .lead{font-size:1.05rem;max-width:52ch}
+#intro .hero .actions{margin-top:18px;gap:10px}
+#intro .card,#how .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px}
+#intro .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+#intro .step{background:color-mix(in srgb, var(--bg) 60%, var(--line));border-radius:12px;padding:14px;display:grid;gap:6px;border:1px solid var(--line)}
+#intro .step b{font-family:Unbounded,sans-serif;color:var(--acc);font-size:1.1rem}
+#intro .chips{display:flex;flex-wrap:wrap;gap:8px}
+#intro .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) 10%,var(--card));font-size:.9rem;font-weight:600}
+#intro .chips .chip:nth-child(3n+1){background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+#intro .chips .chip:nth-child(3n+2){background:color-mix(in srgb,#4c8dff 14%,var(--card))}
+#intro .chips .chip:nth-child(3n){background:color-mix(in srgb,#0e9f6e 14%,var(--card))}
+#how{max-width:860px;margin:0 auto;display:grid;gap:18px}
+#how .hero{position:relative;overflow:hidden;border-radius:18px;padding:30px 26px;border:1px solid var(--line);
+  background:radial-gradient(560px 280px at 0% 0%, color-mix(in srgb,#4c8dff 28%,transparent), transparent 65%),
+             radial-gradient(560px 280px at 100% 100%, color-mix(in srgb,var(--acc) 28%,transparent), transparent 65%),
+             var(--card)}
+#how .hero h1{margin:0 0 8px}
+#how .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+#how .toc a{display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:color-mix(in srgb, var(--bg) 60%, var(--card));font-weight:600;transition:border-color .15s,transform .15s}
+#how .toc a:hover{border-color:var(--acc);transform:translateY(-1px)}
+#how .toc span{display:block;color:var(--mute);font-weight:400;font-size:.86rem;margin-top:2px}
+#how section{scroll-margin-top:80px}
+#how ul{padding-left:20px;display:grid;gap:6px}
+#how details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:color-mix(in srgb, var(--bg) 60%, var(--card))}
+#how summary{cursor:pointer;font-weight:600}
+#how details[open] summary{color:var(--acc);margin-bottom:8px}
+#how .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#how .mini{background:color-mix(in srgb, var(--bg) 60%, var(--line));border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px}
+#how .mini b{color:var(--acc);font-family:Unbounded,sans-serif}
+#how .note{border-left:4px solid var(--acc);padding:10px 14px;background:color-mix(in srgb, var(--acc) 9%, var(--card));border-radius:0 10px 10px 0}
+#how .timeline{display:grid;gap:10px;counter-reset:step}
+#how .tl{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+#how .tl::before{counter-increment:step;content:counter(step);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on);font-weight:800;font-family:Unbounded,sans-serif;font-size:.9rem}
+#how .tl div{background:color-mix(in srgb, var(--bg) 60%, var(--line));border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#how .tl b{display:block;margin-bottom:2px}
+#how .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+#how .stat div{background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+#how .stat b{display:block;font-family:Unbounded,sans-serif;font-size:1.5rem;color:var(--acc)}
+#how .stat span{color:var(--mute);font-size:.86rem}
+#prod .pic{font-size:6rem;margin-bottom:12px}
+#prod .price{font-size:1.3rem;font-weight:800;font-family:Unbounded,sans-serif;margin:10px 0}
+#prod .desc{color:var(--mute);white-space:pre-line}
+#reviews{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;flex-wrap:wrap}
+.setrow input[type="range"]{flex:1;min-width:120px}
+input[type="checkbox"]{width:auto;accent-color:var(--acc)}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+input[type="color"]{width:44px;height:32px;padding:2px;cursor:pointer}
+select{width:auto}
+#dog{position:fixed;left:0;bottom:18px;z-index:30;font-size:3.4rem;line-height:1;cursor:pointer;transform:translateX(-120%);transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:grayscale(1) contrast(1.3);user-select:none;padding:6px 10px;border-radius:12px}
+#dog.show{transform:translateX(16px)}
+
+/* ===== КОРЗИНА (минимализм) ===== */
+#cart{display:grid;gap:0}
+.cartitem{
+  display:grid;
+  grid-template-columns:56px 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.cartitem:first-child{border-top:1px solid var(--line)}
+.cartitem .thumb{
+  width:56px;height:56px;border-radius:10px;overflow:hidden;
+  display:grid;place-items:center;font-size:1.7rem;
+  background:color-mix(in srgb, var(--bg) 70%, var(--line));
+  border:1px solid var(--line);
+}
+.cartitem .thumb img{width:100%;height:100%;object-fit:cover}
+.cartitem .info{display:grid;gap:2px;min-width:0}
+.cartitem .info b{font-size:.95rem;line-height:1.3}
+.cartitem .info small{font-size:.82rem}
+.cartitem .ctrl{display:grid;gap:6px;justify-items:end}
+.cartitem .qty{display:flex;align-items:center;gap:4px}
+.cartitem .qty button{
+  width:30px;height:30px;padding:0;border-radius:8px;
+  display:grid;place-items:center;font-size:1rem;line-height:1;
+}
+.cartitem .qty b{min-width:22px;text-align:center;font-size:.95rem}
+.cartitem .line-sum{font-weight:700;font-family:Unbounded,sans-serif;font-size:.9rem;white-space:nowrap}
+.cartitem .remove{
+  border:0;background:none;color:var(--mute);font-size:.78rem;
+  padding:2px 0;text-decoration:underline;cursor:pointer;
+}
+.cartitem .remove:hover{color:var(--acc)}
+.cart-empty{color:var(--mute);padding:28px 0;text-align:center;font-size:.95rem}
+.cart-total{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:16px 0 8px;font-size:1.15rem;font-weight:800;
+  font-family:Unbounded,sans-serif;
+}
+.cart-total small{
+  display:block;font-weight:400;font-family:"Golos Text",sans-serif;
+  color:var(--mute);font-size:.78rem;margin-top:2px;
+}
+.promo{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 4px}
+.promo input{padding:9px 12px}
+#promoMsg{font-size:.84rem;color:var(--mute);min-height:1.2em;margin:0 0 6px}
+#order{margin-top:8px;gap:8px}
+#order h3{font-size:.95rem;color:var(--mute);font-weight:600;margin-bottom:2px}
+#order input,#order select,#order textarea{padding:10px 12px}
+#orderBtn{width:100%;padding:12px;font-size:1rem;margin-top:4px}
+.order-status{
+  background:color-mix(in srgb,var(--acc) 10%,var(--card));
+  border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;margin:6px 0;font-size:.86rem;
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">FDM</div>
+    <button class="ghost" id="navToggle" aria-expanded="false">☰ Меню</button>
+    <button class="ghost" id="settingsBtn">⚙ Настройки</button>
+    <button class="ghost" data-tab="orders">Личный кабинет</button>
+    <button data-tab="cart">Корзина (<b id="count">0</b>)</button>
+  </div>
+
+  <section id="intro">
+    <div class="hero">
+      <h1>3D-печать — это просто</h1>
+      <p class="lead">Печатаем небольшие изделия из пластика слой за слоем. Без мастерских и линий — только цифровая модель и принтер.</p>
+      <div class="actions">
+        <button id="toCatalog2">Смотреть каталог →</button>
+        <button class="ghost" id="toHow">Как это работает</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Коротко о процессе</h2>
+      <div class="steps">
+        <div class="step"><b>01</b><span>Модель — готовая или по описанию.</span></div>
+        <div class="step"><b>02</b><span>Печать — пластик слоями.</span></div>
+        <div class="step"><b>03</b><span>Обработка — снять поддержки.</span></div>
+        <div class="step"><b>04</b><span>Доставка — СДЭК, Ozon, Почта, самовывоз.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Что можно напечатать</h2>
+      <div class="chips">
+        <span class="chip">🎮 Держатели</span>
+        <span class="chip">💍 Подставки</span>
+        <span class="chip">🐦 Скворечники</span>
+        <span class="chip">❄️ Снежинки</span>
+        <span class="chip">🧰 Органайзеры</span>
+        <span class="chip">🔧 Детали для ремонта</span>
+        <span class="chip">🎁 Подарки</span>
+        <span class="chip">🧩 Настольные игры</span>
+      </div>
+      <p class="lead">Пластик PLA/PETG, безопасен для дома. Помещается в 22×22×25 см.</p>
+    </div>
+  </section>
+
+  <section id="catalog" hidden>
+    <h1>Вещи, напечатанные на 3D-принтере</h1>
+    <p class="lead">Для игр, украшений, сада и праздника.</p>
+    <main id="grid"></main>
+    <h2>Доставка и оплата</h2>
+    <p id="shipInfo" class="lead"></p>
+  </section>
+
+  <section id="how" hidden>
+    <div class="hero">
+      <h1>Как это работает: от идеи до готовой детали</h1>
+      <p class="lead">Подробный рассказ о 3D-моделировании и 3D-печати. Чтения примерно на 6 минут.</p>
+      <div class="actions" style="margin-top:14px">
+        <button id="toCatalogFromHow">Перейти в каталог →</button>
+        <button class="ghost" id="backToIntro">Назад</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Содержание</h2>
+      <div class="toc">
+        <a href="#h-what">Что такое 3D-печать<span>Определение и суть</span></a>
+        <a href="#h-model">3D-моделирование<span>Как рождается модель</span></a>
+        <a href="#h-slicer">Слайсер<span>Слои, поддержки, настройки</span></a>
+        <a href="#h-print">Печать<span>Что происходит внутри принтера</span></a>
+        <a href="#h-post">Постобработка<span>Снятие поддержек и отделка</span></a>
+        <a href="#h-materials">Материалы<span>PLA, PETG, ABS и другие</span></a>
+        <a href="#h-where">Где применяется<span>Примеры и польза</span></a>
+        <a href="#h-faq">Вопросы и ответы<span>Частые сомнения</span></a>
+      </div>
+    </div>
+    <div class="card stat">
+      <div><b>0,1–0,3 мм</b><span>толщина слоя</span></div>
+      <div><b>190–250 °C</b><span>сопло</span></div>
+      <div><b>15–25%</b><span>заполнение</span></div>
+      <div><b>22×22×25 см</b><span>область печати</span></div>
+    </div>
+    <section id="h-what" class="card"><h2>1. Что такое 3D-печать</h2><p>Аддитивное производство: объект создаётся добавлением материала слой за слоем. В FDM пластиковая нить плавится и укладывается дорожкой 0,1–0,3 мм.</p><div class="note">Простыми словами: принтер рисует пластиком объёмную картинку.</div></section>
+    <section id="h-model" class="card"><h2>2. 3D-моделирование</h2><div class="grid2">
+      <div class="mini"><b>Готовая модель</b><span>Thingiverse, Printables, MakerWorld.</span></div>
+      <div class="mini"><b>CAD с нуля</b><span>Fusion 360, Blender, FreeCAD, Tinkercad.</span></div>
+      <div class="mini"><b>3D-сканирование</b><span>Сканер или фотограмметрия по фото.</span></div>
+    </div><p>Форматы STL/3MF, модель должна быть «водонепроницаемой» (manifold).</p></section>
+    <section id="h-slicer" class="card"><h2>3. Слайсер</h2><ul><li>Высота слоя</li><li>Заполнение 15–25%</li><li>Поддержки</li><li>Адгезия: юбка/брим</li></ul></section>
+    <section id="h-print" class="card"><h2>4. Печать</h2><div class="timeline">
+      <div class="tl"><div><b>Калибровка</b>Зазор сопла и уровень стола.</div></div>
+      <div class="tl"><div><b>Первый слой</b>Самый важный.</div></div>
+      <div class="tl"><div><b>Основная печать</b>Слой за слоем.</div></div>
+      <div class="tl"><div><b>Остывание</b>Снять деталь со стола.</div></div>
+    </div></section>
+    <section id="h-post" class="card"><h2>5. Постобработка</h2><ul><li>Снять поддержки</li><li>Шлифовка</li><li>Склейка/покраска</li></ul></section>
+    <section id="h-materials" class="card"><h2>6. Материалы</h2><div class="grid2">
+      <div class="mini"><b>PLA</b><span>Простой и безопасный.</span></div>
+      <div class="mini"><b>PETG</b><span>Прочнее и гибче.</span></div>
+      <div class="mini"><b>ABS/ASA</b><span>Термостойкие.</span></div>
+      <div class="mini"><b>TPU</b><span>Гибкий, как резина.</span></div>
+    </div></section>
+    <section id="h-where" class="card"><h2>7. Где применяется</h2><ul><li>Органайзеры и держатели</li><li>Детали для ремонта</li><li>Подарки и украшения</li><li>Прототипы</li></ul></section>
+    <section id="h-faq" class="card"><h2>8. Вопросы и ответы</h2>
+      <details><summary>Насколько прочная деталь?</summary><p>Зависит от материала и заполнения; 20–30% достаточно для быта.</p></details>
+      <details><summary>Можно по фото или описанию?</summary><p>Да, при понятных размерах; сложное — сканирование.</p></details>
+      <details><summary>Безопасен ли пластик?</summary><p>PLA/PETG безопасны для дома.</p></details>
+      <details><summary>Почему видны слои?</summary><p>Особенность FDM; уменьшается высотой слоя и шлифовкой.</p></details>
+    </section>
+  </section>
+</div>
+
+<div id="menuBackdrop"></div>
+<aside id="menuPanel" aria-label="Меню">
+  <div class="row"><h2>Меню</h2><button class="ghost" id="menuClose">Закрыть</button></div>
+  <nav>
+    <button class="ghost" data-nav="catalog">🛍 Каталог</button>
+    <button class="ghost" data-nav="how">📘 Как это работает</button>
+    <button class="ghost" data-nav="intro">🏠 О нас</button>
+    <button class="ghost" data-tab="cart">🛒 Корзина</button>
+    <button class="ghost" data-tab="orders">👤 Мои заказы</button>
+    <button class="ghost" data-tab="me">📝 Мои данные</button>
+    <button class="ghost" id="settingsBtn2">⚙ Настройки</button>
+  </nav>
+</aside>
+
+<dialog id="dlg" aria-label="Личный кабинет">
+  <div class="row"><h2>Личный кабинет</h2><button class="ghost" id="close">Закрыть</button></div>
+  <div class="actions" role="tablist" style="margin:10px 0">
+    <button class="ghost" role="tab" data-tab="cart">Корзина</button>
+    <button class="ghost" role="tab" data-tab="orders">Мои заказы</button>
+    <button class="ghost" role="tab" data-tab="me">Мои данные</button>
+  </div>
+  <p id="msg" role="status"></p>
+
+  <section id="cart">
+    <div id="lines"></div>
+    <p id="cartEmpty" class="cart-empty">Корзина пуста — добавьте товар из каталога.</p>
+
+    <div id="cartFoot" hidden>
+      <div class="cart-total">
+        <span>Итого<small id="promoLine"></small></span>
+        <span id="cartTotal">0 ₽</span>
+      </div>
+
+      <div class="promo">
+        <input id="promoCode" placeholder="Промокод (необязательно)" aria-label="Промокод">
+        <button class="ghost" id="promoApply">Применить</button>
+      </div>
+      <p id="promoMsg"></p>
+
+      <form id="order">
+        <h3>Оформление</h3>
+        <input name="name" required placeholder="Имя и фамилия" autocomplete="name">
+        <input name="phone" required type="tel" placeholder="Телефон" autocomplete="tel">
+        <select name="ship" aria-label="Доставка"></select>
+        <textarea name="address" required rows="2" placeholder="Город и адрес"></textarea>
+        <textarea name="comment" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+        <button id="orderBtn">Оформить заказ</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="orders"></section>
+  <section id="me">
+    <form id="profile">
+      <input name="name" placeholder="Имя и фамилия">
+      <input name="phone" type="tel" placeholder="Телефон">
+      <textarea name="address" rows="2" placeholder="Адрес доставки"></textarea>
+      <button>Сохранить</button>
+    </form>
+  </section>
+</dialog>
+
+<dialog id="prod" aria-label="Карточка товара">
+  <div class="row"><h2 id="prodName">Товар</h2><button class="ghost" id="prodClose">Закрыть</button></div>
+  <div class="pic" id="prodPic"></div>
+  <div class="price" id="prodPrice"></div>
+  <p class="desc" id="prodDesc"></p>
+  <div class="actions" style="margin-top:14px"><button id="prodAdd">В корзину</button></div>
+  <div id="reviews" data-placeholder="Здесь позже появятся отзывы"></div>
+</dialog>
+
+<dialog id="settings" aria-label="Настройки">
+  <div class="row"><h2>Настройки</h2><button class="ghost" id="settingsClose">Закрыть</button></div>
+  <div class="setrow"><label for="themeSel">Тема</label>
+    <select id="themeSel"><option value="auto">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div>
+  <div class="setrow"><label>Цвет акцента</label><div class="swatches" id="swatches"></div><input type="color" id="accColor"></div>
+  <div class="setrow"><label for="glassOn">Эффект стекла</label><input type="checkbox" id="glassOn"></div>
+  <div class="setrow"><label for="glassStrength">Сила</label><input type="range" id="glassStrength" min="0" max="100" value="60"><b id="glassVal">60</b></div>
+  <div class="setrow"><label for="snowOn">Падающие точки</label><input type="checkbox" id="snowOn" checked></div>
+
+  <h3 style="margin-top:14px">Telegram-бот (для отправки заказов)</h3>
+  <div class="setrow"><label for="tgToken">Токен бота</label><input id="tgToken" placeholder="123456:ABC..."></div>
+  <div class="setrow"><label for="tgChat">Chat ID</label><input id="tgChat" placeholder="ваш chat id"></div>
+  <small>Опционально. Если заполнить — в заказе появится кнопка «Отправить в Telegram».</small>
+</dialog>
+
+<div id="dog" role="button" tabindex="0" aria-label="Собака">🐕</div>
+
+<script>
+const SHOP={email:"papa@example.com",delivery:["СДЭК","Ozon","Почта России","Яндекс Доставка","Самовывоз"]};
+const PRODUCTS=[
+  {id:"hercules",name:"Держатель для контроллера PS5 «Геракл»",price:1000,
+   desc:"Геракл держит ваш геймпад.",icon:"🎮",image:"gerakl.jpg"},
+  {id:"birdhouse",name:"Скворечник",price:1500,
+   desc:"Напечатанный домик для птиц.",icon:"🐦",image:"birdhouse.jpg"},
+  {id:"jewelry",name:"Подставка для украшений",price:1000,
+   desc:"Чтобы украшения были под рукой.",icon:"💍",image:"jewelry.jpg"},
+  {id:"snow",name:"Набор снежинок для ёлки, 23 шт.",price:1000,
+   desc:"23 снежинки для новогодней ёлки.",icon:"❄️",image:"snow.jpg"}
+];
+const ACCENTS=["#d9480f","#2f6fed","#0e9f6e","#b02a8f","#c98a00","#111318"];
+const PROMOS={"FDM10":10,"SALE15":15};
+
+const $=id=>document.getElementById(id);
+const rub=n=>n.toLocaleString("ru-RU")+" ₽";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let cart=load("fdm-cart",{}),orders=load("fdm-orders",[]),me=load("fdm-me",{});
+let promo=load("fdm-promo","");
+const photos=load("fdm-photos",{});
+
+const product=id=>PRODUCTS.find(p=>p.id===id);
+const items=()=>PRODUCTS.filter(p=>cart[p.id]>0);
+const count=()=>items().reduce((s,p)=>s+cart[p.id],0);
+const subtotal=()=>items().reduce((s,p)=>s+p.price*cart[p.id],0);
+const discount=()=>promo&&PROMOS[promo]?Math.round(subtotal()*PROMOS[promo]/100):0;
+const total=()=>subtotal()-discount();
+const picHTML=p=>{
+  const src=photos[p.id]||p.image;
+  return src?`<img src="${src}" alt="${esc(p.name)}">`:`<span aria-hidden="true">${p.icon}</span>`;
+};
+
+const orderText=o=>[
+  `Заказ №${o.n} от ${o.date}`,
+  o.items,
+  `Товары: ${rub(o.subtotal)}`,
+  o.discount?`Скидка (${o.promo}): −${rub(o.discount)}`:"",
+  `Итого: ${rub(o.sum)}`,
+  `Получатель: ${o.name}, ${o.phone}`,
+  `Доставка: ${o.ship}${o.address?"\nАдрес: "+o.address:""}`,
+  o.comment?`Комментарий: ${o.comment}`:""
+].filter(Boolean).join("\n");
+const mail=o=>`mailto:${SHOP.email}?subject=${encodeURIComponent("Заказ №"+o.n)}&body=${encodeURIComponent(orderText(o))}`;
+
+const PAGES=["intro","catalog","how"];
+function showPage(name){PAGES.forEach(p=>$(p).hidden=p!==name);window.scrollTo(0,0);closeMenu();if(name==="catalog")save("fdm-seen",true)}
+function openMenu(){$("menuPanel").classList.add("open");$("menuBackdrop").classList.add("open");$("navToggle").setAttribute("aria-expanded","true")}
+function closeMenu(){$("menuPanel").classList.remove("open");$("menuBackdrop").classList.remove("open");$("navToggle").setAttribute("aria-expanded","false")}
+
+let theme=load("fdm-theme","auto");
+function applyTheme(){const r=document.documentElement;if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);$("themeSel").value=theme}
+let acc=load("fdm-acc","");
+function contrast(hex){const c=hex.replace("#","");const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)>150?"#111318":"#fff"}
+function applyAcc(){const r=document.documentElement;if(acc){r.style.setProperty("--acc",acc);r.style.setProperty("--on",contrast(acc))}else{r.style.removeProperty("--acc");r.style.removeProperty("--on")}document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",s.dataset.c===acc));if(acc)$("accColor").value=acc}
+let glass={on:load("fdm-glass-on",false),strength:load("fdm-glass-strength",60)};
+function applyGlass(){document.body.classList.toggle("glass",glass.on);document.documentElement.style.setProperty("--glass",glass.on?(glass.strength/100):0);$("glassOn").checked=glass.on;$("glassStrength").value=glass.strength;$("glassVal").textContent=glass.strength}
+
+const snow={on:load("fdm-snow",true),ctx:null,parts:[],raf:0,w:0,h:0,dpr:1};
+function snowResize(){snow.dpr=Math.min(devicePixelRatio||1,2);snow.w=innerWidth;snow.h=innerHeight;const c=$("snow");c.width=snow.w*snow.dpr;c.height=snow.h*snow.dpr;snow.ctx.setTransform(snow.dpr,0,0,snow.dpr,0,0);const n=Math.round(Math.min(140,Math.max(40,snow.w/12)));snow.parts=Array.from({length:n},()=>({x:Math.random()*snow.w,y:Math.random()*snow.h,r:Math.random()*2+0.6,vy:Math.random()*0.8+0.3,vx:(Math.random()-0.5)*0.3,a:Math.random()*0.5+0.35,sw:Math.random()*6.28}))}
+function startSnow(){if(snow.raf)return;const loop=()=>{const c=snow.ctx;c.clearRect(0,0,snow.w,snow.h);for(const p of snow.parts){p.sw+=0.01;p.x+=p.vx+Math.sin(p.sw)*0.25;p.y+=p.vy;if(p.y>snow.h+4){p.y=-4;p.x=Math.random()*snow.w}if(p.x<-4)p.x=snow.w+4;if(p.x>snow.w+4)p.x=-4;c.globalAlpha=p.a;c.fillStyle="#fff";c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill()}c.globalAlpha=1;snow.raf=requestAnimationFrame(loop)};snow.raf=requestAnimationFrame(loop)}
+function stopSnow(){cancelAnimationFrame(snow.raf);snow.raf=0;snow.ctx&&snow.ctx.clearRect(0,0,snow.w,snow.h)}
+function initSnow(){const c=$("snow");snow.ctx=c.getContext("2d");snowResize();addEventListener("resize",snowResize);snow.on?startSnow():stopSnow();$("snowOn").checked=snow.on;if(matchMedia("(prefers-reduced-motion: reduce)").matches){snow.on=false;$("snowOn").checked=false;$("snowOn").disabled=true;stopSnow()}}
+
+const dog=$("dog");let dogT=0;
+function dogShow(){if(dog.classList.contains("show"))return;dog.classList.add("show");dogT=setTimeout(dogHide,7000)}
+function dogHide(){clearTimeout(dogT);dog.classList.remove("show")}
+(function dogLoop(){setTimeout(()=>{dogShow();dogLoop()},12000+Math.random()*18000)})();
+setTimeout(dogShow,5000);
+
+let currentProd=null;
+function openProd(id){
+  const p=product(id);if(!p)return;currentProd=p;
+  $("prodName").textContent=p.name;
+  $("prodPic").innerHTML=picHTML(p);
+  $("prodPrice").textContent=rub(p.price);
+  $("prodDesc").textContent=p.desc;
+  $("reviews").innerHTML=`<small>${$("reviews").dataset.placeholder}</small>`;
+  $("prodAdd").textContent="В корзину";
+  $("prod").showModal();
+}
+
+function renderCart(){
+  $("count").textContent=count();
+  const list=items();
+  $("cartEmpty").hidden=list.length>0;
+  $("cartFoot").hidden=list.length===0;
+
+  $("lines").innerHTML=list.map(p=>{
+    const sum=p.price*cart[p.id];
+    return `<div class="cartitem">
+      <div class="thumb">${picHTML(p)}</div>
+      <div class="info">
+        <b>${esc(p.name)}</b>
+        <small>${rub(p.price)} за шт.</small>
+      </div>
+      <div class="ctrl">
+        <div class="qty">
+          <button class="ghost" data-id="${p.id}" data-d="-1" aria-label="Меньше">−</button>
+          <b>${cart[p.id]}</b>
+          <button class="ghost" data-id="${p.id}" data-d="1" aria-label="Больше">+</button>
+        </div>
+        <span class="line-sum">${rub(sum)}</span>
+        <button class="remove" data-del="${p.id}">Удалить</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  $("cartTotal").textContent=rub(total());
+  const disc=discount();
+  $("promoLine").textContent=promo&&disc?`Промокод ${promo}: −${rub(disc)}`:"Без доставки";
+  $("promoMsg").textContent=promo?(PROMOS[promo]?`Промокод применён: −${PROMOS[promo]}%`:"Промокод не найден"):"";
+  $("orderBtn").disabled=list.length===0;
+
+  save("fdm-cart",cart);
+  save("fdm-promo",promo);
+}
+
+function renderOrders(){
+  $("orders").innerHTML=orders.map((o,i)=>{
+    const tgSent=o.tgSent?"<div class='order-status'>Отправлен в Telegram ✓</div>":"";
+    return `<div class="row">
+      <div class="order">${esc(orderText(o))}${tgSent}</div>
+      <span class="actions">
+        ${telegramReady()?`<button class="ghost" data-tg="${i}">Отправить в Telegram</button>`:""}
+        <a class="btn" href="${mail(o)}">На почту</a>
+        <button class="ghost" data-copy="${i}">Скопировать</button>
+      </span>
+    </div>`;
+  }).join("")||"<p>Заказов пока нет.</p>";
+}
+
+function fill(form){for(const k of ["name","phone","address"])if(form.elements[k])form.elements[k].value=me[k]||""}
+
+function tab(t){
+  for(const s of ["cart","orders","me"])$(s).hidden=s!=t;
+  document.querySelectorAll('[role="tab"]').forEach(b=>b.setAttribute("aria-selected",b.dataset.tab==t));
+  if(t==="cart")renderCart();
+  if(t==="orders")renderOrders();
+  if(t==="me")fill($("profile"));
+  $("msg").textContent="";
+  closeMenu();
+  if(!$("dlg").open)$("dlg").showModal();
+}
+
+const tg=()=>({token:load("fdm-tg-token",""),chat:load("fdm-tg-chat","")});
+const telegramReady=()=>{const t=tg();return !!(t.token&&t.chat)};
+function telegramPayload(o){const t=tg();return {chat_id:t.chat,text:orderText(o)}}
+async function sendToTelegram(o,idx){
+  const t=tg();if(!t.token||!t.chat){$("msg").textContent="Заполните токен и chat id в настройках.";return}
+  $("msg").textContent="Отправляю в Telegram…";
+  try{
+    const r=await fetch(`https://api.telegram.org/bot${t.token}/sendMessage`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(telegramPayload(o))
+    });
+    const j=await r.json();
+    if(j.ok){orders[idx].tgSent=true;save("fdm-orders",orders);renderOrders();$("msg").textContent="Отправлено в Telegram ✓"}
+    else $("msg").textContent="Telegram ответил ошибкой: "+(j.description||"неизвестно");
+  }catch(err){
+    $("msg").textContent="Не удалось отправить: "+(err.message||err);
+  }
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const b=t.closest("button");
+  if(b){
+    if(b.id==="navToggle"){return $("menuPanel").classList.contains("open")?closeMenu():openMenu()}
+    if(b.id==="menuClose"){return closeMenu()}
+    if(b.id==="settingsBtn"||b.id==="settingsBtn2"){closeMenu();return $("settings").showModal()}
+    if(b.id==="settingsClose"){return $("settings").close()}
+    if(b.id==="close"){return $("dlg").close()}
+    if(b.id==="prodClose"){return $("prod").close()}
+    if(b.id==="prodAdd"){if(!currentProd)return;cart[currentProd.id]=(cart[currentProd.id]||0)+1;renderCart();b.textContent="Добавлено ✓";setTimeout(()=>{if($("prod").open)b.textContent="В корзину"},1200);return}
+    if(b.id==="toCatalog"||b.id==="toCatalog2"||b.id==="toCatalogFromHow"){return showPage("catalog")}
+    if(b.id==="toHow"){return showPage("how")}
+    if(b.id==="backToIntro"){return showPage("intro")}
+    if(b.id==="promoApply"){promo=$("promoCode").value.trim().toUpperCase();renderCart();return}
+    if(b.dataset.nav){return showPage(b.dataset.nav)}
+    if(b.dataset.tab){return tab(b.dataset.tab)}
+    if(b.dataset.add){cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;renderCart();b.textContent="Добавлено ✓";setTimeout(()=>b.textContent="В корзину",1200);return}
+    if(b.dataset.d){const id=b.dataset.id;cart[id]=(cart[id]||0)+(+b.dataset.d);if(cart[id]<1)delete cart[id];renderCart();return}
+    if(b.dataset.del){delete cart[b.dataset.del];renderCart();return}
+    if(b.dataset.copy!=null){const fail=()=>$("msg").textContent="Не удалось скопировать.";try{navigator.clipboard.writeText(orderText(orders[b.dataset.copy])).then(()=>$("msg").textContent="Текст заказа скопирован.",fail)}catch(err){fail()}return}
+    if(b.dataset.tg!=null){return sendToTelegram(orders[b.dataset.tg],+b.dataset.tg)}
+    if(b.classList.contains("swatch")){acc=b.dataset.c;save("fdm-acc",acc);applyAcc();return}
+    return;
+  }
+  if(t.id==="menuBackdrop"){return closeMenu()}
+  const card=t.closest("article[data-id]");
+  if(card){return openProd(card.dataset.id)}
+  if(t.closest("#dog")){return dogHide()}
+});
+
+$("themeSel").onchange=e=>{theme=e.target.value;save("fdm-theme",theme);applyTheme()};
+$("accColor").oninput=e=>{acc=e.target.value;save("fdm-acc",acc);applyAcc()};
+$("glassOn").onchange=e=>{glass.on=e.target.checked;save("fdm-glass-on",glass.on);applyGlass()};
+$("glassStrength").oninput=e=>{glass.strength=+e.target.value;save("fdm-glass-strength",glass.strength);applyGlass()};
+$("snowOn").onchange=e=>{snow.on=e.target.checked;save("fdm-snow",snow.on);snow.on?startSnow():stopSnow()};
+$("tgToken").onchange=e=>save("fdm-tg-token",e.target.value.trim());
+$("tgChat").onchange=e=>save("fdm-tg-chat",e.target.value.trim());
+
+const form=$("order").elements;
+form.ship.innerHTML=SHOP.delivery.map(d=>`<option>${d}</option>`).join("");
+form.ship.onchange=()=>{form.address.required=form.ship.value!="Самовывоз";form.address.hidden=!form.address.required};
+
+$("order").onsubmit=e=>{
+  e.preventDefault();
+  if(!items().length)return;
+  const f=Object.fromEntries(new FormData(e.target));
+  if(f.ship=="Самовывоз")f.address="";
+  const o={
+    ...f,
+    n:String(Date.now()).slice(-6),
+    date:new Date().toLocaleDateString("ru-RU"),
+    items:items().map(p=>`• ${p.name} × ${cart[p.id]}`).join("\n"),
+    subtotal:subtotal(),
+    discount:discount(),
+    promo:promo||"",
+    sum:total(),
+    tgSent:false
+  };
+  orders.unshift(o);
+  save("fdm-orders",orders);
+  me={name:f.name,phone:f.phone,address:f.address||me.address};
+  save("fdm-me",me);
+  fill($("profile"));
+  cart={};promo="";save("fdm-promo","");
+  renderCart();
+  tab("orders");
+  $("msg").textContent="Заказ оформлен. Отправьте его продавцу удобным способом.";
+};
+$("profile").onsubmit=e=>{
+  e.preventDefault();
+  me=Object.fromEntries(new FormData(e.target));
+  save("fdm-me",me);
+  fill($("order"));
+  $("msg").textContent="Данные сохранены в этом браузере.";
+};
+
+$("swatches").innerHTML=ACCENTS.map(c=>`<button class="swatch" style="background:${c}" data-c="${c}" title="${c}"></button>`).join("");
+$("grid").innerHTML=PRODUCTS.map(p=>`<article data-id="${p.id}" tabindex="0" role="button"><div class="pic">${picHTML(p)}</div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><b>${rub(p.price)}</b><button data-add="${p.id}">В корзину</button></article>`).join("");
+$("shipInfo").textContent="Способы доставки: "+SHOP.delivery.join(", ")+". Оплату и стоимость доставки продавец согласует с вами после заказа.";
+fill($("order"));fill($("profile"));
+renderCart();renderOrders();
+applyTheme();applyAcc();applyGlass();initSnow();
+$("tgToken").value=tg().token;$("tgChat").value=tg().chat;
+showPage(load("fdm-seen",false)?"catalog":"intro");
+
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches("article[data-id]")){e.preventDefault();openProd(e.target.dataset.id)}
+  if(e.key==="Escape")closeMenu();
+});
+</script>
+</body>
+</html>
