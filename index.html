@@ -121,51 +121,24 @@ input[type="color"]{width:44px;height:32px;padding:2px;cursor:pointer}
 select{width:auto}
 #dog{position:fixed;left:0;bottom:18px;z-index:30;font-size:3.4rem;line-height:1;cursor:pointer;transform:translateX(-120%);transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:grayscale(1) contrast(1.3);user-select:none;padding:6px 10px;border-radius:12px}
 #dog.show{transform:translateX(16px)}
-
-/* ===== КОРЗИНА (минимализм) ===== */
 #cart{display:grid;gap:0}
-.cartitem{
-  display:grid;
-  grid-template-columns:56px 1fr auto;
-  gap:12px;
-  align-items:center;
-  padding:14px 0;
-  border-bottom:1px solid var(--line);
-}
+.cartitem{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .cartitem:first-child{border-top:1px solid var(--line)}
-.cartitem .thumb{
-  width:56px;height:56px;border-radius:10px;overflow:hidden;
-  display:grid;place-items:center;font-size:1.7rem;
-  background:color-mix(in srgb, var(--bg) 70%, var(--line));
-  border:1px solid var(--line);
-}
+.cartitem .thumb{width:56px;height:56px;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:1.7rem;background:color-mix(in srgb, var(--bg) 70%, var(--line));border:1px solid var(--line)}
 .cartitem .thumb img{width:100%;height:100%;object-fit:cover}
 .cartitem .info{display:grid;gap:2px;min-width:0}
 .cartitem .info b{font-size:.95rem;line-height:1.3}
 .cartitem .info small{font-size:.82rem}
 .cartitem .ctrl{display:grid;gap:6px;justify-items:end}
 .cartitem .qty{display:flex;align-items:center;gap:4px}
-.cartitem .qty button{
-  width:30px;height:30px;padding:0;border-radius:8px;
-  display:grid;place-items:center;font-size:1rem;line-height:1;
-}
+.cartitem .qty button{width:30px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center;font-size:1rem;line-height:1}
 .cartitem .qty b{min-width:22px;text-align:center;font-size:.95rem}
 .cartitem .line-sum{font-weight:700;font-family:Unbounded,sans-serif;font-size:.9rem;white-space:nowrap}
-.cartitem .remove{
-  border:0;background:none;color:var(--mute);font-size:.78rem;
-  padding:2px 0;text-decoration:underline;cursor:pointer;
-}
+.cartitem .remove{border:0;background:none;color:var(--mute);font-size:.78rem;padding:2px 0;text-decoration:underline;cursor:pointer}
 .cartitem .remove:hover{color:var(--acc)}
 .cart-empty{color:var(--mute);padding:28px 0;text-align:center;font-size:.95rem}
-.cart-total{
-  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
-  padding:16px 0 8px;font-size:1.15rem;font-weight:800;
-  font-family:Unbounded,sans-serif;
-}
-.cart-total small{
-  display:block;font-weight:400;font-family:"Golos Text",sans-serif;
-  color:var(--mute);font-size:.78rem;margin-top:2px;
-}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 0 8px;font-size:1.15rem;font-weight:800;font-family:Unbounded,sans-serif}
+.cart-total small{display:block;font-weight:400;font-family:"Golos Text",sans-serif;color:var(--mute);font-size:.78rem;margin-top:2px}
 .promo{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 4px}
 .promo input{padding:9px 12px}
 #promoMsg{font-size:.84rem;color:var(--mute);min-height:1.2em;margin:0 0 6px}
@@ -173,11 +146,7 @@ select{width:auto}
 #order h3{font-size:.95rem;color:var(--mute);font-weight:600;margin-bottom:2px}
 #order input,#order select,#order textarea{padding:10px 12px}
 #orderBtn{width:100%;padding:12px;font-size:1rem;margin-top:4px}
-.order-status{
-  background:color-mix(in srgb,var(--acc) 10%,var(--card));
-  border:1px solid var(--line);border-radius:10px;
-  padding:8px 12px;margin:6px 0;font-size:.86rem;
-}
+.order-status{background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:.86rem}
 </style>
 </head>
 <body>
@@ -370,11 +339,6 @@ select{width:auto}
   <div class="setrow"><label for="glassOn">Эффект стекла</label><input type="checkbox" id="glassOn"></div>
   <div class="setrow"><label for="glassStrength">Сила</label><input type="range" id="glassStrength" min="0" max="100" value="60"><b id="glassVal">60</b></div>
   <div class="setrow"><label for="snowOn">Падающие точки</label><input type="checkbox" id="snowOn" checked></div>
-
-  <h3 style="margin-top:14px">Telegram-бот (для отправки заказов)</h3>
-  <div class="setrow"><label for="tgToken">Токен бота</label><input id="tgToken" placeholder="123456:ABC..."></div>
-  <div class="setrow"><label for="tgChat">Chat ID</label><input id="tgChat" placeholder="ваш chat id"></div>
-  <small>Опционально. Если заполнить — в заказе появится кнопка «Отправить в Telegram».</small>
 </dialog>
 
 <div id="dog" role="button" tabindex="0" aria-label="Собака">🐕</div>
@@ -506,7 +470,7 @@ function renderOrders(){
     return `<div class="row">
       <div class="order">${esc(orderText(o))}${tgSent}</div>
       <span class="actions">
-        ${telegramReady()?`<button class="ghost" data-tg="${i}">Отправить в Telegram</button>`:""}
+        <button class="ghost" data-tg="${i}">Отправить в Telegram</button>
         <a class="btn" href="${mail(o)}">На почту</a>
         <button class="ghost" data-copy="${i}">Скопировать</button>
       </span>
@@ -527,20 +491,23 @@ function tab(t){
   if(!$("dlg").open)$("dlg").showModal();
 }
 
-const tg=()=>({token:load("fdm-tg-token",""),chat:load("fdm-tg-chat","")});
-const telegramReady=()=>{const t=tg();return !!(t.token&&t.chat)};
-function telegramPayload(o){const t=tg();return {chat_id:t.chat,text:orderText(o)}}
 async function sendToTelegram(o,idx){
-  const t=tg();if(!t.token||!t.chat){$("msg").textContent="Заполните токен и chat id в настройках.";return}
-  $("msg").textContent="Отправляю в Telegram…";
+  $("msg").textContent="Отправляю заказ…";
   try{
-    const r=await fetch(`https://api.telegram.org/bot${t.token}/sendMessage`,{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(telegramPayload(o))
+    const r=await fetch("/.netlify/functions/order",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(o)
     });
     const j=await r.json();
-    if(j.ok){orders[idx].tgSent=true;save("fdm-orders",orders);renderOrders();$("msg").textContent="Отправлено в Telegram ✓"}
-    else $("msg").textContent="Telegram ответил ошибкой: "+(j.description||"неизвестно");
+    if(j.ok){
+      orders[idx].tgSent=true;
+      save("fdm-orders",orders);
+      renderOrders();
+      $("msg").textContent="Заказ отправлен продавцу ✓";
+    }else{
+      $("msg").textContent="Ошибка отправки: "+(j.error||"неизвестно");
+    }
   }catch(err){
     $("msg").textContent="Не удалось отправить: "+(err.message||err);
   }
@@ -582,8 +549,6 @@ $("accColor").oninput=e=>{acc=e.target.value;save("fdm-acc",acc);applyAcc()};
 $("glassOn").onchange=e=>{glass.on=e.target.checked;save("fdm-glass-on",glass.on);applyGlass()};
 $("glassStrength").oninput=e=>{glass.strength=+e.target.value;save("fdm-glass-strength",glass.strength);applyGlass()};
 $("snowOn").onchange=e=>{snow.on=e.target.checked;save("fdm-snow",snow.on);snow.on?startSnow():stopSnow()};
-$("tgToken").onchange=e=>save("fdm-tg-token",e.target.value.trim());
-$("tgChat").onchange=e=>save("fdm-tg-chat",e.target.value.trim());
 
 const form=$("order").elements;
 form.ship.innerHTML=SHOP.delivery.map(d=>`<option>${d}</option>`).join("");
@@ -629,7 +594,6 @@ $("shipInfo").textContent="Способы доставки: "+SHOP.delivery.join
 fill($("order"));fill($("profile"));
 renderCart();renderOrders();
 applyTheme();applyAcc();applyGlass();initSnow();
-$("tgToken").value=tg().token;$("tgChat").value=tg().chat;
 showPage(load("fdm-seen",false)?"catalog":"intro");
 
 document.addEventListener("keydown",e=>{
