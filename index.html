@@ -147,6 +147,11 @@ select{width:auto}
 #order input,#order select,#order textarea{padding:10px 12px}
 #orderBtn{width:100%;padding:12px;font-size:1rem;margin-top:4px}
 .order-status{background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:.86rem}
+/* Успешный диалог */
+#okDlg{width:min(420px,92%);text-align:center}
+#okDlg h2{margin:0 0 8px}
+#okDlg p{color:var(--mute);margin:6px 0 16px}
+#okDlg .okIcon{font-size:3rem;line-height:1}
 </style>
 </head>
 <body>
@@ -341,6 +346,14 @@ select{width:auto}
   <div class="setrow"><label for="snowOn">Падающие точки</label><input type="checkbox" id="snowOn" checked></div>
 </dialog>
 
+<!-- Диалог успешного заказа -->
+<dialog id="okDlg" aria-label="Заказ оформлен">
+  <div class="okIcon">✅</div>
+  <h2>Заказ отправлен продавцу</h2>
+  <p>Скоро с вами свяжутся по телефону, чтобы подтвердить заказ и договориться об оплате и доставке.</p>
+  <button id="okClose">Хорошо</button>
+</dialog>
+
 <div id="dog" role="button" tabindex="0" aria-label="Собака">🐕</div>
 
 <script>
@@ -389,7 +402,6 @@ const orderText=o=>[
   `Доставка: ${o.ship}${o.address?"\nАдрес: "+o.address:""}`,
   o.comment?`Комментарий: ${o.comment}`:""
 ].filter(Boolean).join("\n");
-const mail=o=>`mailto:${SHOP.email}?subject=${encodeURIComponent("Заказ №"+o.n)}&body=${encodeURIComponent(orderText(o))}`;
 
 const PAGES=["intro","catalog","how"];
 function showPage(name){PAGES.forEach(p=>$(p).hidden=p!==name);window.scrollTo(0,0);closeMenu();if(name==="catalog")save("fdm-seen",true)}
@@ -465,15 +477,10 @@ function renderCart(){
 }
 
 function renderOrders(){
-  $("orders").innerHTML=orders.map((o,i)=>{
-    const tgSent=o.tgSent?"<div class='order-status'>Отправлен в Telegram ✓</div>":"";
+  $("orders").innerHTML=orders.map(o=>{
+    const tgSent=o.tgSent?"<div class='order-status'>Отправлен продавцу ✓</div>":"";
     return `<div class="row">
       <div class="order">${esc(orderText(o))}${tgSent}</div>
-      <span class="actions">
-        <button class="ghost" data-tg="${i}">Отправить в Telegram</button>
-        <a class="btn" href="${mail(o)}">На почту</a>
-        <button class="ghost" data-copy="${i}">Скопировать</button>
-      </span>
     </div>`;
   }).join("")||"<p>Заказов пока нет.</p>";
 }
@@ -491,26 +498,15 @@ function tab(t){
   if(!$("dlg").open)$("dlg").showModal();
 }
 
-async function sendToTelegram(o,idx){
-  $("msg").textContent="Отправляю заказ…";
-  try{
-    const r=await fetch("/.netlify/functions/order",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(o)
-    });
-    const j=await r.json();
-    if(j.ok){
-      orders[idx].tgSent=true;
-      save("fdm-orders",orders);
-      renderOrders();
-      $("msg").textContent="Заказ отправлен продавцу ✓";
-    }else{
-      $("msg").textContent="Ошибка отправки: "+(j.error||"неизвестно");
-    }
-  }catch(err){
-    $("msg").textContent="Не удалось отправить: "+(err.message||err);
-  }
+async function sendOrderToTelegram(o){
+  const r=await fetch("/.netlify/functions/order",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(o)
+  });
+  const j=await r.json().catch(()=>({error:"некорректный ответ"}));
+  if(!j.ok) throw new Error(j.error||"ошибка отправки");
+  return j;
 }
 
 document.addEventListener("click",e=>{
@@ -523,6 +519,7 @@ document.addEventListener("click",e=>{
     if(b.id==="settingsClose"){return $("settings").close()}
     if(b.id==="close"){return $("dlg").close()}
     if(b.id==="prodClose"){return $("prod").close()}
+    if(b.id==="okClose"){return $("okDlg").close()}
     if(b.id==="prodAdd"){if(!currentProd)return;cart[currentProd.id]=(cart[currentProd.id]||0)+1;renderCart();b.textContent="Добавлено ✓";setTimeout(()=>{if($("prod").open)b.textContent="В корзину"},1200);return}
     if(b.id==="toCatalog"||b.id==="toCatalog2"||b.id==="toCatalogFromHow"){return showPage("catalog")}
     if(b.id==="toHow"){return showPage("how")}
@@ -533,8 +530,6 @@ document.addEventListener("click",e=>{
     if(b.dataset.add){cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;renderCart();b.textContent="Добавлено ✓";setTimeout(()=>b.textContent="В корзину",1200);return}
     if(b.dataset.d){const id=b.dataset.id;cart[id]=(cart[id]||0)+(+b.dataset.d);if(cart[id]<1)delete cart[id];renderCart();return}
     if(b.dataset.del){delete cart[b.dataset.del];renderCart();return}
-    if(b.dataset.copy!=null){const fail=()=>$("msg").textContent="Не удалось скопировать.";try{navigator.clipboard.writeText(orderText(orders[b.dataset.copy])).then(()=>$("msg").textContent="Текст заказа скопирован.",fail)}catch(err){fail()}return}
-    if(b.dataset.tg!=null){return sendToTelegram(orders[b.dataset.tg],+b.dataset.tg)}
     if(b.classList.contains("swatch")){acc=b.dataset.c;save("fdm-acc",acc);applyAcc();return}
     return;
   }
@@ -554,11 +549,12 @@ const form=$("order").elements;
 form.ship.innerHTML=SHOP.delivery.map(d=>`<option>${d}</option>`).join("");
 form.ship.onchange=()=>{form.address.required=form.ship.value!="Самовывоз";form.address.hidden=!form.address.required};
 
-$("order").onsubmit=e=>{
+$("order").onsubmit=async e=>{
   e.preventDefault();
   if(!items().length)return;
   const f=Object.fromEntries(new FormData(e.target));
   if(f.ship=="Самовывоз")f.address="";
+
   const o={
     ...f,
     n:String(Date.now()).slice(-6),
@@ -568,18 +564,30 @@ $("order").onsubmit=e=>{
     discount:discount(),
     promo:promo||"",
     sum:total(),
-    tgSent:false
+    tgSent:true
   };
-  orders.unshift(o);
-  save("fdm-orders",orders);
-  me={name:f.name,phone:f.phone,address:f.address||me.address};
-  save("fdm-me",me);
-  fill($("profile"));
-  cart={};promo="";save("fdm-promo","");
-  renderCart();
-  tab("orders");
-  $("msg").textContent="Заказ оформлен. Отправьте его продавцу удобным способом.";
+
+  $("orderBtn").disabled=true;
+  $("orderBtn").textContent="Отправляю…";
+
+  try{
+    await sendOrderToTelegram(o);
+    orders.unshift(o);
+    save("fdm-orders",orders);
+    me={name:f.name,phone:f.phone,address:f.address||me.address};
+    save("fdm-me",me);
+    fill($("profile"));
+    cart={};promo="";save("fdm-promo","");
+    renderCart();
+    if($("dlg").open)$("dlg").close();
+    $("okDlg").showModal();
+  }catch(err){
+    $("msg").textContent="Не удалось отправить заказ: "+err.message;
+    $("orderBtn").disabled=false;
+    $("orderBtn").textContent="Оформить заказ";
+  }
 };
+
 $("profile").onsubmit=e=>{
   e.preventDefault();
   me=Object.fromEntries(new FormData(e.target));
